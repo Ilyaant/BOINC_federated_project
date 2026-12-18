@@ -1,0 +1,17 @@
+<version>
+    <file>
+        <physical_name>docker_wrapper_25_x86_64-pc-linux-gnu</physical_name>
+        <main_program/>
+    </file>
+    <file>
+        <physical_name>Dockerfile_texture_100</physical_name>
+        <logical_name>Dockerfile</logical_name>
+        <copy_file/>
+    </file>
+    <file>
+        <physical_name>texture_100.toml</physical_name>
+        <logical_name>job.toml</logical_name>
+        <copy_file/>
+    </file>
+    <is_wrapper/>
+</version>

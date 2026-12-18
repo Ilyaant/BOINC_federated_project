@@ -1,0 +1,85 @@
+seed: 42
+
+dataset:
+  root: data/dataset2_exp_prepared_flatfield_filesplit
+  patch_size: 224
+  overlap: 0.5
+  # Случайный сдвиг узлов сетки на train в пределах [-stride//2, +stride//2].
+  train_grid_jitter: true
+  # Shrink the whole image by this factor before cutting patches:
+  # 1.0 = native scale (300 patches/image), 3.0 => a 224 patch spans
+  # ~30% of the image width (~15 patches/image, much more context).
+  downscale: 1.0
+  grayscale: true
+  normalize: true
+  cache_size: 64
+  augmentation:
+    enabled: true
+    hflip_prob: 0.5
+    vflip_prob: 0.5
+    rot90_prob: 1.0
+    rotation_degrees: 0.0
+    blur_prob: 0
+    blur_kernel_size: 5
+    contrast_prob: 0.3
+    contrast_scale: [0.9, 1.1]
+    illumination_prob: 0.2
+    illumination_max_strength: 0.02
+    noise_prob: 0.3
+    noise_std: 0.01
+
+model:
+  num_classes: 5
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.2
+  drop_path_rate: 0.1
+
+train:
+  lr: 0.0001
+  min_lr: 0.00001
+  weight_decay: 0.05
+  max_grad_norm: 1.0
+  batch_size: 32
+  local_epochs: 1
+  num_workers: 4
+  # With downscale=3 there are only ~30 patches/image, so the per-epoch
+  # subsampling that fought redundancy at native scale is not needed.
+  epoch_fraction: 0.4
+  balanced_per_image: true
+  with_replacement: false
+  aggregation: average_probability
+  label_smoothing: 0.1
+  weighted_loss: true
+  class_weight_power: 0.5
+
+evaluation:
+  # Average predictions over the 8 dihedral (flip/rot90) views of each
+  # patch for val/test metrics. Costs 8x eval compute on those splits.
+  tta: true
+  # Server-side weight averaging: keep the mean of the last N aggregated
+  # global models (SWA over rounds). 0 disables. The averaged model is
+  # evaluated centrally on the full val/test splits every round
+  # (metrics prefixed swa_*) and saved as model_swa.pt.
+  swa_window: 10
+  # Evaluate the SWA model centrally every N rounds (always on the last
+  # one). With TTA this costs ~45 s per evaluation.
+  swa_eval_every: 1
+
+federated:
+  num_clients: 10
+  rounds: 100
+  partition: stratified
+
+server:
+  address: 127.0.0.1:8080
+
+logging:
+  save_dir: logs/exp_flatfield_filesplit_1epochs_fraction_0.4
+  log_file: experiment.log
+
+simulation:
+  num_workers: 0
+  client_resources:
+    num_cpus: 2
+    num_gpus: 0.5

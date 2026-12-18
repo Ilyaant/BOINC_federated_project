@@ -1,0 +1,75 @@
+name: texture-fl
+
+x-control: &control
+  build:
+    context: ..
+    dockerfile: docker/control.Dockerfile
+  image: texture-control:1.0.0
+  environment:
+    DATABASE_URL: postgresql+psycopg://fl:${POSTGRES_PASSWORD:?required}@postgres:5432/fl
+    STORAGE_DRIVER: minio
+    STORAGE_ENDPOINT: http://minio:9000
+    MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?required}
+    MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?required}
+    API_TOKEN: ${API_TOKEN:?required}
+    EXECUTOR: local
+    OMP_NUM_THREADS: 2
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fl
+      POSTGRES_USER: fl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fl"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  minio:
+    image: ${MINIO_IMAGE:-quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?required}
+    volumes:
+      - objects:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  init:
+    <<: *control
+    command: python -m app.cli init
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+  api:
+    <<: *control
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  orchestrator:
+    <<: *control
+    command: python -m app.cli run
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  objects:

@@ -1,0 +1,31 @@
+<input_template>
+    <file_info>
+    </file_info>
+    <file_info>
+    </file_info>
+    <file_info>
+    </file_info>
+    <workunit>
+        <file_ref>
+            <open_name>task.json</open_name>
+            <copy_file/>
+        </file_ref>
+        <file_ref>
+            <open_name>base.safetensors</open_name>
+            <copy_file/>
+        </file_ref>
+        <file_ref>
+            <open_name>partition.zip</open_name>
+            <copy_file/>
+        </file_ref>
+        <rsc_fpops_est>1e14</rsc_fpops_est>
+        <rsc_fpops_bound>1e17</rsc_fpops_bound>
+        <rsc_memory_bound>8589934592</rsc_memory_bound>
+        <rsc_disk_bound>17179869184</rsc_disk_bound>
+        <min_quorum>1</min_quorum>
+        <target_nresults>1</target_nresults>
+        <max_error_results>3</max_error_results>
+        <max_total_results>4</max_total_results>
+        <max_success_results>2</max_success_results>
+    </workunit>
+</input_template>

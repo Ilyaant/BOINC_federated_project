@@ -1,0 +1,15 @@
+**
+!pyproject.toml
+!alembic.ini
+!app/
+!app/**
+!src/
+!src/**
+!worker/
+!worker/**
+!migrations/
+!migrations/**
+!configs/
+!configs/**
+**/__pycache__/
+**/*.pyc

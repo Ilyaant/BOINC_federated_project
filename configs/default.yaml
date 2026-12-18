@@ -1,0 +1,95 @@
+seed: 42
+dataset:
+  patch_size: 224
+  overlap: 0.5
+  train_grid_jitter: true
+  downscale: 1.0
+  grayscale: true
+  normalize: true
+  cache_size: 64
+  augmentation:
+    enabled: true
+    hflip_prob: 0.5
+    vflip_prob: 0.5
+    rot90_prob: 1.0
+    rotation_degrees: 0.0
+    blur_prob: 0
+    blur_kernel_size: 5
+    contrast_prob: 0.3
+    contrast_scale: [0.9, 1.1]
+    illumination_prob: 0.2
+    illumination_max_strength: 0.02
+    noise_prob: 0.3
+    noise_std: 0.01
+preprocessing:
+  prepared: false
+  preserve_splits: false
+  group_by: none
+  train_ratio: 0.7
+  val_ratio: 0.15
+  sigma: 64
+  contrast_gain: 4
+  preserve_mean: true
+  cutoff_percent: 0
+  downscale: 8
+model:
+  num_classes: 5
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.2
+  drop_path_rate: 0.1
+train:
+  lr: 0.0001
+  min_lr: 0.00001
+  weight_decay: 0.05
+  max_grad_norm: 1.0
+  batch_size: 32
+  local_epochs: 1
+  num_workers: 4
+  epoch_fraction: 0.4
+  balanced_per_image: true
+  with_replacement: false
+  aggregation: average_probability
+  label_smoothing: 0.1
+  weighted_loss: true
+  class_weight_power: 0.5
+evaluation:
+  tta: true
+  swa_window: 10
+  swa_eval_every: 1
+federated:
+  num_clients: 10
+  rounds: 100
+  partition: stratified
+  dirichlet_alpha: 0.5
+  dirichlet_min_size: 10
+  min_success_clients: null # null = весь состав
+  timeout: 86400
+  attempt_timeout: 21600
+  max_attempts: 3
+  aggregation_weight: num_images
+  accept_late_results: false
+  auto_advance: true
+worker:
+  device: cpu
+  threads: 2
+executor: local
+storage:
+  driver: local
+  root: .runtime/objects
+  bucket: federated
+  endpoint: http://localhost:9000
+database:
+  local_path: .runtime/control.db
+boinc:
+  project_dir: /srv/boinc/fl
+  app_name: texture
+  app_version: "1.00"
+  input_template: templates/texture_in
+  output_template: templates/texture_out
+  create_work_path: bin/create_work
+  results_dir: /srv/boinc/fl/results
+  wrapper_version: "25"
+  command_timeout: 120
+logging:
+  level: INFO
